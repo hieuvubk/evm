@@ -1,6 +1,7 @@
 package evm
 
 import (
+	"fmt"
 	"math/big"
 
 	anteinterfaces "github.com/cosmos/evm/ante/interfaces"
@@ -41,6 +42,8 @@ func (gwd GasWantedDecorator) AnteHandle(ctx sdk.Context, tx sdk.Tx, simulate bo
 	if err := CheckGasWanted(ctx, gwd.feeMarketKeeper, tx, isLondon); err != nil {
 		return ctx, err
 	}
+
+	fmt.Println("GasWantedDecorator", err)
 
 	return next(ctx, tx, simulate)
 }

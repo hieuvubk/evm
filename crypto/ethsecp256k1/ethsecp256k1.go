@@ -119,6 +119,7 @@ func (privKey *PrivKey) UnmarshalAminoJSON(bz []byte) error {
 // provided hash of the message. The produced signature is 65 bytes
 // where the last byte contains the recovery ID.
 func (privKey PrivKey) Sign(digestBz []byte) ([]byte, error) {
+	fmt.Println("private key Sign")
 	// TODO: remove
 	if len(digestBz) != crypto.DigestLength {
 		digestBz = crypto.Keccak256Hash(digestBz).Bytes()
@@ -213,13 +214,18 @@ func (pubKey *PubKey) UnmarshalAminoJSON(bz []byte) error {
 //
 // CONTRACT: The signature should be in [R || S] format.
 func (pubKey PubKey) VerifySignature(msg, sig []byte) bool {
-	return pubKey.verifySignatureECDSA(msg, sig) || pubKey.verifySignatureAsEIP712(msg, sig)
+	fmt.Println("Go VerifySignature evm")
+	first := pubKey.verifySignatureECDSA(msg, sig)
+	second := pubKey.verifySignatureAsEIP712(msg, sig)
+	fmt.Println("first", first, "second", second)
+	return first || second
 }
 
 // Verifies the signature as an EIP-712 signature by first converting the message payload
 // to EIP-712 object bytes, then performing ECDSA verification on the hash. This is to support
 // signing a Cosmos payload using EIP-712.
 func (pubKey PubKey) verifySignatureAsEIP712(msg, sig []byte) bool {
+	fmt.Println("Go verifySignatureAsEIP712", msg, sig)
 	eip712Bytes, err := eip712.GetEIP712BytesForMsg(msg)
 	if err != nil {
 		return false
@@ -240,6 +246,7 @@ func (pubKey PubKey) verifySignatureAsEIP712(msg, sig []byte) bool {
 
 // Perform standard ECDSA signature verification for the given raw bytes and signature.
 func (pubKey PubKey) verifySignatureECDSA(msg, sig []byte) bool {
+	fmt.Println("Go verifySignatureECDSA", msg, sig)	
 	if len(sig) == crypto.SignatureLength {
 		// remove recovery ID (V) if contained in the signature
 		sig = sig[:len(sig)-1]

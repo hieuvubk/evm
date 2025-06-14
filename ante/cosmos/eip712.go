@@ -143,6 +143,7 @@ func (svd LegacyEip712SigVerificationDecorator) AnteHandle(ctx sdk.Context,
 	}
 
 	if err := VerifySignature(pubKey, signerData, sig.Data, authSignTx); err != nil {
+		fmt.Println("loi o ante/cosmos VerifySignature")
 		errMsg := fmt.Errorf("signature verification failed; please verify account number (%d) and chain-id (%s): %w", accNum, chainID, err)
 		return ctx, errorsmod.Wrap(errortypes.ErrUnauthorized, errMsg.Error())
 	}
